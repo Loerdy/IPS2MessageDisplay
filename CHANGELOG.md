@@ -9,6 +9,12 @@ Die Änderungen sind thematisch zusammengefasst. Version **2.0.0** bezeichnet di
 ### Hinzugefügt
 
 - **Referenz auf die Anzeige-Variable:** Die in `IPS2MessageDisplay` ausgewählte Boolean-Variable wird als Referenz registriert, sodass die Referenzsuche von IP-Symcon die Instanz findet.
+- **Referenzen im Supporter:** `IPS2MessageDisplaySupporter` registriert die überwachte Variable beziehungsweise Instanz und das ausgewählte Webfront als Referenz.
+
+### Behoben
+
+- **Überwachung im Supporter:** Nach dem Wechsel der überwachten Variable oder Instanz und bei inaktiver Instanz werden die bisherigen Nachrichten abgemeldet. Eine reine Auswahl im Formular registriert keine Nachrichten mehr; maßgeblich ist das Übernehmen.
+- **Start von IP-Symcon:** Der Supporter prüft die überwachte Variable beziehungsweise Instanz nach dem Start erneut. Bisher war dafür die falsche Kernel-Nachricht registriert.
 
 ## [2.2.2] – Fehlerbehebung
 

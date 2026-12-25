@@ -7,7 +7,7 @@
         {
             	// Diese Zeile nicht löschen.
             	parent::Create();
-		$this->RegisterMessage(0, IPS_KERNELMESSAGE);
+		$this->RegisterMessage(0, IPS_KERNELSTARTED);
 		
 		$this->ConnectParent("{8D668956-7DB5-49FD-B1A2-149149D99CEB}");
 		
@@ -205,7 +205,9 @@
         {
             	// Diese Zeile nicht löschen
             	parent::ApplyChanges();
-		
+		$this->UnregisterMonitoredMessages();
+		$this->UpdateReferences();
+
 		If ($this->ReadPropertyBoolean("Open") == false) {
 			If ($this->GetStatus() <> 104) {
 				$this->SetStatus(104);
@@ -314,9 +316,8 @@
 			break;
 		case "ChangeVariable":
 				$this->SendDebug("RequestAction", "Wert: ".$Value, 0);
-				// Registrierung für die Änderung der Variablen
+				// Die Überwachung wird erst beim Übernehmen in ApplyChanges registriert
 				If (($Value > 0) AND (IPS_VariableExists($Value) == true)) {
-					$this->RegisterMessage($Value, 10603);
 					switch($this->GetVariableType($Value)) {
 						case 0: // Boolean
 							$this->UpdateFormField('ComparativeValueBool', 'visible', true);
@@ -363,10 +364,7 @@
 			break;
 		case "ChangeInstance":
 				$this->SendDebug("RequestAction", "Wert: ".$Value, 0);
-				// Registrierung für die Änderung der Variablen
-				If (($Value > 0) AND (IPS_InstanceExists($Value) == true)) {
-					$this->RegisterMessage($Value, 10505);
-				}	
+				// Die Überwachung wird erst beim Übernehmen in ApplyChanges registriert
 			break;
 		
 		case "ChangeWebfront":
@@ -469,6 +467,31 @@
     	}    
 	    
 	// Beginn der Funktionen
+	private function UnregisterMonitoredMessages()
+	{
+		$MonitoredMessages = array(VM_UPDATE, VM_DELETE, IM_CHANGESTATUS, IM_DELETE);
+		foreach ($this->GetMessageList() as $SenderID => $Messages) {
+			foreach (array_intersect($Messages, $MonitoredMessages) as $Message) {
+				$this->UnregisterMessage($SenderID, $Message);
+			}
+		}
+	}
+
+	// Referenz auf das überwachte Objekt der gewählten Funktion und das Webfront, auch bei inaktiver Instanz
+	private function UpdateReferences()
+	{
+		foreach ($this->GetReferenceList() as $ReferenceID) {
+			$this->UnregisterReference($ReferenceID);
+		}
+		$Property = ($this->ReadPropertyInteger("Function") == 1) ? "InstanceID" : "VariableID";
+		foreach (array($Property, "WebfrontID") as $Name) {
+			$ObjectID = $this->ReadPropertyInteger($Name);
+			If ($ObjectID > 0) {
+				$this->RegisterReference($ObjectID);
+			}
+		}
+	}
+
 	private function Initialize()
 	{
 		If ($this->ReadPropertyBoolean("Open") == true) {
