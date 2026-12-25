@@ -56,6 +56,7 @@ class IPS2MessageDisplay extends IPSModule
         {
             	// Diese Zeile nicht löschen
             	parent::ApplyChanges();
+		$this->UpdateReferences();
 		$this->MaintainVariable("TileMessages", "Meldungen Kachel", VARIABLETYPE_STRING, array(
 			"PRESENTATION" => VARIABLE_PRESENTATION_WEB_CONTENT,
 			"HTML_TYPE" => 0,
@@ -97,6 +98,18 @@ class IPS2MessageDisplay extends IPSModule
 		}	
 	}
 	
+	// Verknüpfte Anzeige-Variable als Referenz registrieren, nicht mehr verwendete Referenzen entfernen
+	private function UpdateReferences()
+	{
+		foreach ($this->GetReferenceList() as $ReferenceID) {
+			$this->UnregisterReference($ReferenceID);
+		}
+		$ActuatorID = $this->ReadPropertyInteger("ActuatorID");
+		If ($ActuatorID > 0) {
+			$this->RegisterReference($ActuatorID);
+		}
+	}
+
 	public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
     	{
 		switch ($Message) {

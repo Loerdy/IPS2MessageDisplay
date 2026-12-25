@@ -6,6 +6,10 @@ Die Änderungen sind thematisch zusammengefasst. Version **2.0.0** bezeichnet di
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Referenz auf die Anzeige-Variable:** Die in `IPS2MessageDisplay` ausgewählte Boolean-Variable wird als Referenz registriert, sodass die Referenzsuche von IP-Symcon die Instanz findet.
+
 ## [2.2.2] – Fehlerbehebung
 
 ### Behoben
